@@ -13,8 +13,8 @@ export default function ApiPage() {
     <>
       <DocTitle
         kicker="API"
-        title="Seven helpers, two types."
-        lede="Import functions as values and State and LGA as types. Both come from the package entry, so one import covers JavaScript and TypeScript."
+        title={`${apiEntries.length} helpers, three types.`}
+        lede="Import functions as values. State, LGA, and StateWithLGAs come from the same entry, so one import covers JavaScript and TypeScript. State also carries iso and zone."
       />
 
       <div className="mt-10 flex flex-wrap gap-2">
@@ -35,7 +35,7 @@ export default function ApiPage() {
           <CodeBlock title="lga.ts" code={lgaShape} />
           <CodeBlock
             title="import-types.ts"
-            code={`import type { LGA, State } from "nigeria-location-data";`}
+            code={`import type { LGA, State, StateWithLGAs } from "nigeria-location-data";`}
           />
         </DocSection>
 

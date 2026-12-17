@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { CodeBlock } from "@/components/code-block";
 import { Callout, DocSection, DocTitle } from "@/components/prose";
-import { autocompleteGuide, fctGuide, postcodeGuide, reactGuide } from "@/lib/reference";
+import { autocompleteGuide, fctGuide, postcodeGuide, reactGuide, zoneGuide } from "@/lib/reference";
 
 export const metadata: Metadata = {
   title: "Guides",
@@ -30,10 +30,19 @@ export default function GuidesPage() {
           </Callout>
         </DocSection>
 
+        <DocSection id="zones" title="Zones and alphabetical lists">
+          <p>
+            <code>getStates</code> keeps dataset order unless you pass <code>sort</code>.{" "}
+            <code>getStatesByZone</code> returns one of the six zones. North Central includes Abuja.
+          </p>
+          <CodeBlock title="zones.ts" code={zoneGuide} />
+        </DocSection>
+
         <DocSection id="autocomplete" title="LGA autocomplete">
           <p>
-            <code>searchLGAs</code> matches a substring of the LGA name across the whole country. Show the state beside
-            the name so Ikeja and Ikere do not look like the same place.
+            <code>searchLGAs</code> matches a substring of the LGA name across the whole country. Hyphens and spaces are
+            the same, and <code>Egbado</code> still finds the Yewa LGAs in Ogun. Show the state beside the name so Ikeja
+            and Ikere do not look like the same place.
           </p>
           <CodeBlock title="autocomplete.ts" code={autocompleteGuide} />
         </DocSection>

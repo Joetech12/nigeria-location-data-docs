@@ -35,19 +35,22 @@ export default function DocsPage() {
 
         <DocSection id="shape" title="What a record looks like">
           <p>
-            States and LGAs are separate lists. A state does not contain its LGAs. Join them with{" "}
-            <code>getLGAs(state.name)</code> or <code>getLGAs(state.code)</code>.
+            Each state has a name, capital, two-letter code, ISO code, and geopolitical zone. LGAs stay in their own
+            list. Join them with <code>getStateWithLGAs</code>, or with <code>getLGAs(state.code)</code>.
           </p>
           <CodeBlock
             title="shapes.ts"
-            code={`import { getLGAs, getStateByCode } from "nigeria-location-data";
+            code={`import { getStateWithLGAs } from "nigeria-location-data";
 
-const state = getStateByCode("LA");
-const view = state && {
-  ...state,
-  lgas: getLGAs(state.code).map((lga) => lga.name),
-};
-// { name: "Lagos", capital: "Ikeja", code: "LA", lgas: ["Agege", "..."] }`}
+const lagos = getStateWithLGAs("LA");
+// {
+//   name: "Lagos",
+//   capital: "Ikeja",
+//   code: "LA",
+//   iso: "NG-LA",
+//   zone: "South West",
+//   lgas: ["Agege", "..."],
+// }`}
           />
         </DocSection>
 
@@ -59,19 +62,21 @@ const view = state && {
               Abuja.
             </li>
             <li>
-              <code>getStateByName</code> and <code>getLGAs</code> accept a state name, a code, or an FCT alias:{" "}
-              <code>FCT</code> and <code>Federal Capital Territory</code>.
+              <code>getStateByName</code>, <code>getLGAs</code>, and <code>getStateWithLGAs</code> accept a state name,
+              a trailing <code>State</code>, a hyphenated name, a two-letter code, an ISO code such as <code>NG-LA</code>
+              , or an FCT alias: <code>FCT</code> and <code>Federal Capital Territory</code>.
             </li>
             <li>
-              The FCT is stored as <code>Abuja</code>, code <code>FC</code>. Its six rows are area councils, not LGAs
-              with a different shape.
+              The FCT is stored as <code>Abuja</code>, code <code>FC</code>, ISO <code>NG-FC</code>, zone North Central.
+              Its six rows are area councils.
             </li>
             <li>
-              A miss is quiet. <code>getStateByCode</code> and <code>getStateByName</code> return <code>undefined</code>.{" "}
-              <code>getLGAs</code> and <code>searchLGAs</code> return <code>[]</code>.
+              A miss is quiet. State lookups return <code>undefined</code>. <code>getLGAs</code>,{" "}
+              <code>getStatesByZone</code>, and <code>searchLGAs</code> return <code>[]</code>.
             </li>
             <li>
-              <code>Lagos State</code> does not match. The stored name is <code>Lagos</code>.
+              Ogun stores <code>Yewa North</code> and <code>Yewa South</code>. Search still finds them from{" "}
+              <code>Egbado North</code>, <code>Egbado South</code>, and <code>Egbado</code>.
             </li>
           </ul>
           <Callout title="Copies, not live references">
@@ -89,7 +94,7 @@ const view = state && {
           <ul className="list-disc space-y-2 pl-5">
             <li>No towns, cities, wards, or streets.</li>
             <li>No postcode-to-place directory. The postcode helper checks the 6-digit shape only.</li>
-            <li>No coordinates, geo-political zones, or population figures.</li>
+            <li>No coordinates or population figures. Zones and ISO codes are included.</li>
           </ul>
           <p>
             Those limits are deliberate. The dataset stays small, the types stay stable, and a caller can tell exactly

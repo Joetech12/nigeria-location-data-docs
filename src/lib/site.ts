@@ -2,7 +2,7 @@ export const site = {
   name: "nigeria-location-data",
   title: "Nigerian states, LGAs, and postcode checks",
   description:
-    "Accurate location data for Nigerian apps: 36 states, the FCT, capitals, two-letter codes, all 774 LGAs, and a 6-digit postcode format check.",
+    "Accurate location data for Nigerian apps: 36 states, the FCT, capitals, ISO codes, geopolitical zones, all 774 LGAs, and a 6-digit postcode format check.",
   url: "https://nigeria-location-data.vercel.app",
   npm: "https://www.npmjs.com/package/nigeria-location-data",
   github: "https://github.com/Joetech12/nigeria-location-data",

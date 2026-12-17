@@ -2,15 +2,18 @@
 
 import { useMemo, useState } from "react";
 import {
+  ZONES,
   getLGAs,
   getStateByCode,
   getStates,
+  getStatesByZone,
   isValidPostcode,
   searchLGAs,
 } from "@/lib/location";
 
 export function Explorer({ compact = false }: { compact?: boolean }) {
-  const states = useMemo(() => getStates(), []);
+  const [zone, setZone] = useState("");
+  const states = useMemo(() => (zone ? getStatesByZone(zone) : getStates()), [zone]);
   const [stateQuery, setStateQuery] = useState("");
   const [selectedCode, setSelectedCode] = useState("LA");
   const [lgaQuery, setLgaQuery] = useState("ike");
@@ -19,7 +22,9 @@ export function Explorer({ compact = false }: { compact?: boolean }) {
   const visibleStates = states.filter((state) => {
     const query = stateQuery.trim().toLowerCase();
     if (!query) return true;
-    return state.name.toLowerCase().includes(query) || state.code.toLowerCase().includes(query);
+    return [state.name, state.code, state.iso, state.zone].some((value) =>
+      value.toLowerCase().includes(query),
+    );
   });
 
   const selected = getStateByCode(selectedCode);
@@ -35,11 +40,32 @@ export function Explorer({ compact = false }: { compact?: boolean }) {
           <label htmlFor="state-filter" className="font-mono text-xs tracking-wide text-muted uppercase">
             States
           </label>
+          <select
+            id="zone-filter"
+            value={zone}
+            onChange={(event) => {
+              const nextZone = event.target.value;
+              const nextStates = nextZone ? getStatesByZone(nextZone) : getStates();
+              setZone(nextZone);
+              if (!nextStates.some((state) => state.code === selectedCode)) {
+                setSelectedCode(nextStates[0]?.code ?? selectedCode);
+              }
+            }}
+            aria-label="Geopolitical zone"
+            className="mt-2 w-full rounded-xl border border-line bg-background px-3 py-2 text-sm outline-none focus:border-green"
+          >
+            <option value="">All zones</option>
+            {ZONES.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
           <input
             id="state-filter"
             value={stateQuery}
             onChange={(event) => setStateQuery(event.target.value)}
-            placeholder="Name or code"
+            placeholder="Name, code, or ISO"
             className="mt-2 w-full rounded-xl border border-line bg-background px-3 py-2 text-sm outline-none focus:border-green"
           />
           <ul className={`mt-3 space-y-1 overflow-auto pr-1 ${compact ? "max-h-64" : "max-h-[28rem]"}`}>
@@ -82,18 +108,22 @@ export function Explorer({ compact = false }: { compact?: boolean }) {
                 </div>
                 <p className="font-mono text-sm text-muted">{selected.code}</p>
               </div>
-              <dl className="mt-5 grid gap-3 sm:grid-cols-3">
+              <dl className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="rounded-xl bg-background px-3 py-3">
                   <dt className="text-xs text-muted">Capital</dt>
                   <dd className="mt-1 font-medium">{selected.capital}</dd>
                 </div>
                 <div className="rounded-xl bg-background px-3 py-3">
-                  <dt className="text-xs text-muted">{selected.code === "FC" ? "Area councils" : "LGAs"}</dt>
-                  <dd className="mt-1 font-medium">{lgas.length}</dd>
+                  <dt className="text-xs text-muted">ISO</dt>
+                  <dd className="mt-1 font-mono text-sm">{selected.iso}</dd>
                 </div>
                 <div className="rounded-xl bg-background px-3 py-3">
-                  <dt className="text-xs text-muted">Lookup</dt>
-                  <dd className="mt-1 font-mono text-sm">getLGAs(&quot;{selected.code}&quot;)</dd>
+                  <dt className="text-xs text-muted">Zone</dt>
+                  <dd className="mt-1 font-medium">{selected.zone}</dd>
+                </div>
+                <div className="rounded-xl bg-background px-3 py-3">
+                  <dt className="text-xs text-muted">{selected.code === "FC" ? "Area councils" : "LGAs"}</dt>
+                  <dd className="mt-1 font-medium">{lgas.length}</dd>
                 </div>
               </dl>
               <ul className="mt-5 grid gap-2 sm:grid-cols-2">
@@ -122,7 +152,7 @@ export function Explorer({ compact = false }: { compact?: boolean }) {
             id="lga-search"
             value={lgaQuery}
             onChange={(event) => setLgaQuery(event.target.value)}
-            placeholder="Try ike, aba, or kuje"
+            placeholder="Try ike, aba-north, or egbado"
             className="mt-4 w-full rounded-xl border border-line bg-background px-3 py-2 text-sm outline-none focus:border-green"
           />
           <p className="mt-3 font-mono text-xs text-muted">

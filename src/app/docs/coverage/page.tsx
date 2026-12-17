@@ -5,7 +5,7 @@ import { getLGAs, getStates } from "@/lib/location";
 
 export const metadata: Metadata = {
   title: "Coverage",
-  description: "All 36 states, the FCT, capitals, codes, and LGA counts.",
+  description: "All 36 states, the FCT, capitals, codes, ISO codes, geopolitical zones, and LGA counts.",
 };
 
 export default function CoveragePage() {
@@ -13,6 +13,8 @@ export default function CoveragePage() {
   const rows = states.map((state) => ({
     name: state.name,
     code: state.code,
+    iso: state.iso,
+    zone: state.zone,
     capital: state.capital,
     lgas: getLGAs(state.name).length,
   }));
@@ -23,7 +25,7 @@ export default function CoveragePage() {
       <DocTitle
         kicker="Coverage"
         title={`${rows.length} records, ${total} local areas.`}
-        lede="Thirty-six states plus Abuja. Abuja’s six rows are the FCT area councils: Abaji, Abuja Municipal, Bwari, Gwagwalada, Kuje, and Kwali. Counts come from the installed nigeria-location-data package."
+        lede="Thirty-six states plus Abuja, each with an ISO 3166-2 code and a geopolitical zone. Abuja’s six rows are the FCT area councils. Ogun lists Yewa North and Yewa South. Counts come from the installed package."
       />
       <div className="mt-10">
         <CoverageTable rows={rows} total={total} />

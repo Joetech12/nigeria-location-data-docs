@@ -44,7 +44,7 @@ export default function HomePage() {
           <div>
             <h2 className="font-serif text-3xl tracking-tight">Try the data</h2>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
-              This explorer calls the same helpers your app will call. Pick a state, search an LGA, or check a postcode.
+              This explorer calls the same helpers your app will call. Filter by zone, pick a state, search an LGA, or check a postcode.
             </p>
           </div>
           <Link href="/explorer" className="shrink-0 text-sm text-green-deep underline-offset-4 hover:underline">
@@ -58,8 +58,8 @@ export default function HomePage() {
         <div>
           <h2 className="font-serif text-3xl tracking-tight">A first call</h2>
           <p className="mt-3 text-sm leading-7 text-muted">
-            Import the helpers and ask for states, LGAs, or a postcode check. Lookups trim spaces and ignore case.
-            Unknown places come back empty. They do not throw.
+            Import the helpers and ask for states, a zone, LGAs, or a postcode check. Lookups accept names, codes,
+            ISO codes, and aliases such as Lagos State. Unknown places come back empty. They do not throw.
           </p>
           <Link
             href="/docs"

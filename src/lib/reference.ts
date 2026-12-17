@@ -8,10 +8,10 @@ export const quickStart = `import {
 
 const states = getStates();
 // 37 records. First item:
-// { name: "Abia", capital: "Umuahia", code: "AB" }
+// { name: "Abia", capital: "Umuahia", code: "AB", iso: "NG-AB", zone: "South East" }
 
 const lagos = getStateByCode("la");
-// { name: "Lagos", capital: "Ikeja", code: "LA" }
+// { name: "Lagos", capital: "Ikeja", code: "LA", iso: "NG-LA", zone: "South West" }
 
 const lagosLGAs = getLGAs("Lagos");
 // 20 LGAs, each { name, state }
@@ -25,13 +25,13 @@ isValidPostcode("12345"); // false`;
 export const commonJs = `const { getStateByCode, getLGAs } = require("nigeria-location-data");
 
 getStateByCode("KN");
-// { name: "Kano", capital: "Kano", code: "KN" }
+// { name: "Kano", capital: "Kano", code: "KN", iso: "NG-KN", zone: "North West" }
 
 getLGAs("Kano").length; // 44`;
 
 export const dropdowns = `import { getLGAs, getStates } from "nigeria-location-data";
 
-const stateOptions = getStates().map((state) => ({
+const stateOptions = getStates({ sort: "name" }).map((state) => ({
   label: \`\${state.name} (\${state.code})\`,
   value: state.code,
   capital: state.capital,
@@ -45,7 +45,7 @@ import { useMemo, useState } from "react";
 import { getLGAs, getStates } from "nigeria-location-data";
 
 export function AddressFields() {
-  const states = useMemo(() => getStates(), []);
+  const states = useMemo(() => getStates({ sort: "name" }), []);
   const [code, setCode] = useState("LA");
   const lgas = useMemo(() => getLGAs(code), [code]);
   const [lga, setLga] = useState(lgas[0]?.name ?? "");
@@ -108,12 +108,23 @@ getStateByName("Abuja");
 getStateByName("FCT");
 getStateByName("Federal Capital Territory");
 getStateByCode("FC");
-// all four return { name: "Abuja", capital: "Abuja", code: "FC" }
+// all four return { name: "Abuja", capital: "Abuja", code: "FC", iso: "NG-FC", zone: "North Central" }
 
 getStateByCode("FCT"); // undefined — codes are two letters, and the code is FC
 
 getLGAs("FCT").map((lga) => lga.name);
 // ["Abaji", "Abuja Municipal", "Bwari", "Gwagwalada", "Kuje", "Kwali"]`;
+
+export const zoneGuide = `import { getStates, getStatesByZone } from "nigeria-location-data";
+
+getStates({ sort: "name" }).map((state) => state.name);
+// Abia, Abuja, Adamawa, ...
+
+getStatesByZone("South West").map((state) => state.code);
+// ["EK", "LA", "OG", "ON", "OS", "OY"]
+
+getStatesByZone("south-west").length; // 6
+getStatesByZone("Not a zone"); // []`;
 
 export type ApiEntry = {
   name: string;
@@ -127,19 +138,37 @@ export type ApiEntry = {
 export const apiEntries: ApiEntry[] = [
   {
     name: "getStates",
-    signature: "getStates(): State[]",
+    signature: "getStates(options?: { sort?: \"name\" | \"code\" }): State[]",
     summary: "Returns every state, including the FCT stored as Abuja.",
-    returns: "37 new state objects, in dataset order. Abia is first. Abuja is last.",
+    returns: "37 new state objects. Abia is first and Abuja is last when sort is omitted.",
     notes: [
+      "Omit sort for dataset order. sort: \"name\" and sort: \"code\" sort ascending.",
       "Each call returns a new array and new objects. Sorting or editing the result does not change the next call.",
-      "There is no parameter. Filter the array yourself if you need a subset.",
     ],
     example: `import { getStates } from "nigeria-location-data";
 
 const states = getStates();
 states.length; // 37
 states[0];
-// { name: "Abia", capital: "Umuahia", code: "AB" }`,
+// { name: "Abia", capital: "Umuahia", code: "AB", iso: "NG-AB", zone: "South East" }
+
+getStates({ sort: "name" })[1].name; // "Abuja"`,
+  },
+  {
+    name: "getStatesByZone",
+    signature: "getStatesByZone(zone: string): State[]",
+    summary: "Returns the states in one of the six geopolitical zones.",
+    returns: "Matching states in dataset order. An unknown zone returns [].",
+    notes: [
+      "South West is Ekiti, Lagos, Ogun, Ondo, Osun, and Oyo.",
+      "North Central includes Abuja. \"south-west\" and \"southwest\" match the same zone.",
+    ],
+    example: `import { getStatesByZone } from "nigeria-location-data";
+
+getStatesByZone("South West").map((state) => state.name);
+// ["Ekiti", "Lagos", "Ogun", "Ondo", "Osun", "Oyo"]
+
+getStatesByZone("Middle Belt"); // []`,
   },
   {
     name: "getStateByCode",
@@ -148,37 +177,54 @@ states[0];
     returns: "The matching state, or undefined when nothing matches.",
     notes: [
       "The search trims whitespace and ignores case. \"la\" and \" LA \" both resolve to Lagos.",
-      "Only the stored code works. \"FC\" is Abuja. \"FCT\" is not a code, so it returns undefined.",
+      "Only the stored two-letter code works. \"FC\" is Abuja. \"FCT\" and \"NG-FC\" return undefined.",
     ],
     example: `import { getStateByCode } from "nigeria-location-data";
 
 getStateByCode("la");
-// { name: "Lagos", capital: "Ikeja", code: "LA" }
+// { name: "Lagos", capital: "Ikeja", code: "LA", iso: "NG-LA", zone: "South West" }
 
 getStateByCode("FC");
-// { name: "Abuja", capital: "Abuja", code: "FC" }
+// { name: "Abuja", capital: "Abuja", code: "FC", iso: "NG-FC", zone: "North Central" }
 
+getStateByCode("NG-LA"); // undefined
 getStateByCode("ZZ"); // undefined`,
   },
   {
     name: "getStateByName",
     signature: "getStateByName(name: string): State | undefined",
-    summary: "Finds one state by its stored name, its code, or an FCT alias.",
+    summary: "Finds one state by name, code, ISO code, or an FCT alias.",
     returns: "The matching state, or undefined when nothing matches.",
     notes: [
-      "\"Lagos\", \"LA\", \"FCT\", and \"Federal Capital Territory\" all resolve.",
-      "The stored FCT name is \"Abuja\", not \"Federal Capital Territory\".",
-      "\"Lagos State\" does not match. The stored name is \"Lagos\".",
+      "\"Lagos\", \"Lagos State\", \"LA\", \"NG-LA\", \"FCT\", and \"Federal Capital Territory\" all resolve.",
+      "Hyphens are treated as spaces, so \"Akwa-Ibom\" resolves to Akwa Ibom.",
+      "The stored FCT name is \"Abuja\".",
     ],
     example: `import { getStateByName } from "nigeria-location-data";
 
-getStateByName(" rivers ");
-// { name: "Rivers", capital: "Port Harcourt", code: "RI" }
+getStateByName("Lagos State")?.code; // "LA"
+getStateByName("NG-LA")?.name; // "Lagos"
+getStateByName("Akwa-Ibom")?.name; // "Akwa Ibom"
 
 getStateByName("FCT");
-// { name: "Abuja", capital: "Abuja", code: "FC" }
+// { name: "Abuja", capital: "Abuja", code: "FC", iso: "NG-FC", zone: "North Central" }`,
+  },
+  {
+    name: "getStateWithLGAs",
+    signature: "getStateWithLGAs(query: string): StateWithLGAs | undefined",
+    summary: "Returns one state plus the names of its LGAs.",
+    returns: "The state fields and lgas: string[]. Undefined when nothing matches.",
+    notes: [
+      "Accepts the same queries as getStateByName.",
+      "lgas are names only, in dataset order. Use getLGAs when you also need the parent state on each row.",
+    ],
+    example: `import { getStateWithLGAs } from "nigeria-location-data";
 
-getStateByName("Lagos State"); // undefined`,
+const lagos = getStateWithLGAs("LA");
+lagos?.lgas.length; // 20
+lagos?.lgas.includes("Ikeja"); // true
+
+getStateWithLGAs("Nope"); // undefined`,
   },
   {
     name: "getLGAs",
@@ -186,14 +232,14 @@ getStateByName("Lagos State"); // undefined`,
     summary: "Returns the LGAs for a state, or the six FCT area councils for Abuja.",
     returns: "A new array of { name, state } objects. An unknown state returns [].",
     notes: [
-      "Accepts a state name, a two-letter code, or an FCT alias.",
+      "Accepts a state name, \"Lagos State\", a hyphenated name, a two-letter code, an ISO code, or an FCT alias.",
       "It does not throw. Check length if you need to know the lookup missed.",
       "Kano has 44 LGAs. Lagos has 20. Abia has 17. Abuja has 6 area councils.",
     ],
     example: `import { getLGAs } from "nigeria-location-data";
 
-getLGAs("Lagos").length; // 20
-getLGAs("la").length; // 20
+getLGAs("Lagos State").length; // 20
+getLGAs("NG-LA").length; // 20
 getLGAs("Not A State"); // []
 
 getLGAs("FCT").map((lga) => lga.name);
@@ -205,7 +251,8 @@ getLGAs("FCT").map((lga) => lga.name);
     summary: "Finds LGAs whose name contains the query. Useful for autocomplete.",
     returns: "Matching LGAs in dataset order. An empty or whitespace query returns [].",
     notes: [
-      "The match is case-insensitive and matches anywhere in the name, not only the start.",
+      "The match is case-insensitive. Hyphens and spaces are the same, so \"Aba-North\" finds \"Aba North\".",
+      "\"Egbado North\" and \"Egbado\" find Yewa North and Yewa South. Those are the stored Ogun names.",
       "Results include the parent state, so \"Ikeja\" and \"Ikere\" stay distinct.",
       "Limit the list in your UI. A short query such as \"a\" matches many names.",
     ],
@@ -213,6 +260,9 @@ getLGAs("FCT").map((lga) => lga.name);
 
 searchLGAs("ike").map((lga) => \`\${lga.name}, \${lga.state}\`);
 // ["Ikere, Ekiti", "Ikeduru, Imo", "Ikeja, Lagos", "Ikenne, Ogun"]
+
+searchLGAs("Egbado North").map((lga) => lga.name);
+// ["Yewa North"]
 
 searchLGAs(""); // []
 searchLGAs("   "); // []`,
@@ -239,7 +289,7 @@ isValidPostcode("10000A"); // false`,
     name: "getPackageInfo",
     signature: "getPackageInfo(): string",
     summary: "Returns a short readiness string that includes the installed version.",
-    returns: 'A string like "nigeria-location-data is ready. Version 0.3.1".',
+    returns: 'A string like "nigeria-location-data is ready. Version 0.4.0".',
     notes: [
       "The version is read from package.json at build time, so it stays aligned with the release.",
       "Use it as a smoke check after install. It is not a lookup helper.",
@@ -247,7 +297,7 @@ isValidPostcode("10000A"); // false`,
     example: `import { getPackageInfo } from "nigeria-location-data";
 
 getPackageInfo();
-// "nigeria-location-data is ready. Version 0.3.1"`,
+// "nigeria-location-data is ready. Version 0.4.0"`,
   },
 ];
 
@@ -255,6 +305,14 @@ export const stateShape = `type State = {
   name: string;
   capital: string;
   code: string;
+  iso: string;
+  zone:
+    | "North Central"
+    | "North East"
+    | "North West"
+    | "South East"
+    | "South South"
+    | "South West";
 };`;
 
 export const lgaShape = `type LGA = {
