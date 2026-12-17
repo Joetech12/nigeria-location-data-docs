@@ -1,0 +1,59 @@
+import type { Metadata } from "next";
+import { CodeBlock } from "@/components/code-block";
+import { Callout, DocSection, DocTitle } from "@/components/prose";
+import { autocompleteGuide, fctGuide, postcodeGuide, reactGuide } from "@/lib/reference";
+
+export const metadata: Metadata = {
+  title: "Guides",
+  description: "Recipes for state and LGA fields, autocomplete, postcodes, and the FCT.",
+};
+
+export default function GuidesPage() {
+  return (
+    <>
+      <DocTitle
+        kicker="Guides"
+        title="Patterns you can paste into a form."
+        lede="These recipes use the public helpers only. Reset the LGA when the state changes, or the select will point at a name that no longer belongs to that state."
+      />
+
+      <div className="mt-12 space-y-14">
+        <DocSection id="react" title="State and LGA selects">
+          <p>
+            Keep the state code in React state. Derive the LGA list from that code. When the state changes, move the LGA
+            selection onto a name that exists in the new list.
+          </p>
+          <CodeBlock title="address-fields.tsx" code={reactGuide} />
+          <Callout title="Why the code, not the name">
+            Codes are stable two-letter values and unique. Names work too, because <code>getLGAs</code> accepts either.
+            Codes are the better value to store on a form.
+          </Callout>
+        </DocSection>
+
+        <DocSection id="autocomplete" title="LGA autocomplete">
+          <p>
+            <code>searchLGAs</code> matches a substring of the LGA name across the whole country. Show the state beside
+            the name so Ikeja and Ikere do not look like the same place.
+          </p>
+          <CodeBlock title="autocomplete.ts" code={autocompleteGuide} />
+        </DocSection>
+
+        <DocSection id="postcode" title="A postcode field">
+          <p>
+            Treat a failed check as “this is not 6 digits”, not as “this postcode does not exist”. The package cannot
+            tell those apart.
+          </p>
+          <CodeBlock title="postcode.ts" code={postcodeGuide} />
+        </DocSection>
+
+        <DocSection id="fct" title="Abuja and the FCT">
+          <p>
+            People type Abuja, FCT, and Federal Capital Territory. <code>getStateByName</code> and <code>getLGAs</code>{" "}
+            accept all three. <code>getStateByCode</code> only accepts <code>FC</code>.
+          </p>
+          <CodeBlock title="fct.ts" code={fctGuide} />
+        </DocSection>
+      </div>
+    </>
+  );
+}
