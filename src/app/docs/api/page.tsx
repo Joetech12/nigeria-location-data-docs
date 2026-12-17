@@ -13,8 +13,8 @@ export default function ApiPage() {
     <>
       <DocTitle
         kicker="API"
-        title={`${apiEntries.length} helpers, three types.`}
-        lede="Import functions as values. State, LGA, and StateWithLGAs come from the same entry, so one import covers JavaScript and TypeScript. State also carries iso and zone."
+        title={`${apiEntries.length} helpers.`}
+        lede="Import functions as values. State carries iso and zone. LGA carries stateCode. checkAddress and parsePostcode cover a form submit. The NIPOST client is optional and ships no directory."
       />
 
       <div className="mt-10 flex flex-wrap gap-2">

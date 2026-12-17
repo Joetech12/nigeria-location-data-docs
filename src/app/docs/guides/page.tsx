@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { CodeBlock } from "@/components/code-block";
 import { Callout, DocSection, DocTitle } from "@/components/prose";
-import { autocompleteGuide, fctGuide, postcodeGuide, reactGuide, zoneGuide } from "@/lib/reference";
+import { autocompleteGuide, fctGuide, postcodeGuide, reactGuide, submitGuide, zoneGuide } from "@/lib/reference";
 
 export const metadata: Metadata = {
   title: "Guides",
@@ -45,6 +45,14 @@ export default function GuidesPage() {
             and Ikere do not look like the same place.
           </p>
           <CodeBlock title="autocomplete.ts" code={autocompleteGuide} />
+        </DocSection>
+
+        <DocSection id="submit" title="Check the form on submit">
+          <p>
+            <code>checkAddress</code> returns the stored state and LGA, plus a parsed postcode. An LGA from another
+            state fails. A six-digit code is only a shape, so the result does not say that the code belongs to that LGA.
+          </p>
+          <CodeBlock title="submit.ts" code={submitGuide} />
         </DocSection>
 
         <DocSection id="postcode" title="A postcode field">

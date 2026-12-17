@@ -18,6 +18,7 @@ export function Explorer({ compact = false }: { compact?: boolean }) {
   const [selectedCode, setSelectedCode] = useState("LA");
   const [lgaQuery, setLgaQuery] = useState("ike");
   const [postcode, setPostcode] = useState("100001");
+  const [limitSearch, setLimitSearch] = useState(false);
 
   const visibleStates = states.filter((state) => {
     const query = stateQuery.trim().toLowerCase();
@@ -29,8 +30,9 @@ export function Explorer({ compact = false }: { compact?: boolean }) {
 
   const selected = getStateByCode(selectedCode);
   const lgas = selected ? getLGAs(selected.code) : [];
-  const lgaMatches = searchLGAs(lgaQuery).slice(0, compact ? 6 : 12);
-  const lgaMatchCount = searchLGAs(lgaQuery).length;
+  const lgaResults = searchLGAs(lgaQuery, limitSearch && selected ? { state: selected.code } : undefined);
+  const lgaMatches = lgaResults.slice(0, compact ? 6 : 12);
+  const lgaMatchCount = lgaResults.length;
   const postcodeOk = postcode.trim() === "" ? null : isValidPostcode(postcode);
 
   return (
@@ -146,8 +148,16 @@ export function Explorer({ compact = false }: { compact?: boolean }) {
             Search LGAs
           </label>
           <p className="mt-1 text-sm leading-6 text-muted">
-            Same behavior as <code className="font-mono text-green-deep">searchLGAs</code>. An empty query returns nothing.
+            Same behavior as <code className="font-mono text-green-deep">searchLGAs</code>. Names that start with the query come first.
           </p>
+          <label className="mt-3 flex items-center gap-2 text-sm text-muted">
+            <input
+              type="checkbox"
+              checked={limitSearch}
+              onChange={(event) => setLimitSearch(event.target.checked)}
+            />
+            Only {selected?.name ?? "the selected state"}
+          </label>
           <input
             id="lga-search"
             value={lgaQuery}
@@ -164,7 +174,9 @@ export function Explorer({ compact = false }: { compact?: boolean }) {
             {lgaMatches.map((lga) => (
               <li key={`${lga.state}-${lga.name}`} className="flex items-center justify-between text-sm">
                 <span>{lga.name}</span>
-                <span className="text-muted">{lga.state}</span>
+                <span className="text-muted">
+                  {lga.state} · {lga.stateCode}
+                </span>
               </li>
             ))}
           </ul>

@@ -14,7 +14,7 @@ const lagos = getStateByCode("la");
 // { name: "Lagos", capital: "Ikeja", code: "LA", iso: "NG-LA", zone: "South West" }
 
 const lagosLGAs = getLGAs("Lagos");
-// 20 LGAs, each { name, state }
+// 20 LGAs, each { name, state, stateCode }
 
 const matches = searchLGAs("ike");
 // dataset order: Ikere (Ekiti), Ikeduru (Imo), Ikeja (Lagos), Ikenne (Ogun)
@@ -114,6 +114,22 @@ getStateByCode("FCT"); // undefined — codes are two letters, and the code is F
 
 getLGAs("FCT").map((lga) => lga.name);
 // ["Abaji", "Abuja Municipal", "Bwari", "Gwagwalada", "Kuje", "Kwali"]`;
+
+export const submitGuide = `import { checkAddress } from "nigeria-location-data";
+
+const result = checkAddress({
+  state: "Lagos State",
+  lga: "ikeja",
+  postcode: "100001",
+});
+
+if (!result.ok) {
+  // result.issues is a list of { field, code }
+  // wrong-state, ambiguous, unknown, missing, invalid
+}
+
+result.lga?.stateCode; // "LA"
+result.postcode?.system; // "legacy" — not a claim that 100001 is Ikeja`;
 
 export const zoneGuide = `import { getStates, getStatesByZone } from "nigeria-location-data";
 
@@ -247,14 +263,14 @@ getLGAs("FCT").map((lga) => lga.name);
   },
   {
     name: "searchLGAs",
-    signature: "searchLGAs(query: string): LGA[]",
+    signature: "searchLGAs(query: string, options?: { state?: string }): LGA[]",
     summary: "Finds LGAs whose name contains the query. Useful for autocomplete.",
-    returns: "Matching LGAs in dataset order. An empty or whitespace query returns [].",
+    returns: "Prefix matches first, then other matches. Dataset order within each rank. An empty query returns [].",
     notes: [
       "The match is case-insensitive. Hyphens and spaces are the same, so \"Aba-North\" finds \"Aba North\".",
+      "Pass state to stay inside one state: searchLGAs(\"ikeja\", { state: \"LA\" }). An unknown state returns [].",
+      "Each result includes stateCode. Irepodun exists in more than one state, and the code tells them apart.",
       "\"Egbado North\" and \"Egbado\" find Yewa North and Yewa South. Those are the stored Ogun names.",
-      "Results include the parent state, so \"Ikeja\" and \"Ikere\" stay distinct.",
-      "Limit the list in your UI. A short query such as \"a\" matches many names.",
     ],
     example: `import { searchLGAs } from "nigeria-location-data";
 
@@ -266,6 +282,63 @@ searchLGAs("Egbado North").map((lga) => lga.name);
 
 searchLGAs(""); // []
 searchLGAs("   "); // []`,
+  },
+  {
+    name: "checkAddress",
+    signature: "checkAddress(input: { state: string; lga: string; postcode: string }): AddressCheck",
+    summary: "Checks a state, an LGA, and a postcode the way a form submit should.",
+    returns: "ok, the canonical state and LGA when they resolve, the parsed postcode, and a list of issues.",
+    notes: [
+      "\"Lagos State\" and \"ikeja\" resolve. An LGA from another state is wrong-state.",
+      "\"Egbado\" matches two Ogun LGAs, so it is ambiguous. \"Egbado North\" resolves to Yewa North.",
+      "A 6-digit code or a 5-segment NIPOST code parses. The result does not claim the code belongs to that LGA.",
+    ],
+    example: `import { checkAddress } from "nigeria-location-data";
+
+const result = checkAddress({
+  state: "Lagos State",
+  lga: "ikeja",
+  postcode: "100001",
+});
+result.ok; // true
+result.lga?.stateCode; // "LA"
+result.postcode?.system; // "legacy"`,
+  },
+  {
+    name: "parsePostcode",
+    signature: "parsePostcode(value: string): PostcodeInfo | undefined",
+    summary: "Reads a 6-digit code or NIPOST's 5-segment code.",
+    returns: "A description of the code, or undefined when the shape does not match either grammar.",
+    notes: [
+      "100001 is a legacy code. Its fourth digit says facility, rural, or urban.",
+      "LA-11-W06-TC-10 returns state Lagos and lgaNumber \"11\". That number is not an LGA name.",
+      "There is no directory behind this function.",
+    ],
+    example: `import { parsePostcode } from "nigeria-location-data";
+
+parsePostcode("100001");
+// { system: "legacy", code: "100001", regionDigit: "1", outward: "100", delivery: "facility" }
+
+parsePostcode("LA-11-W06-TC-10")?.system; // "nipost"`,
+  },
+  {
+    name: "createNipostClient",
+    signature: "createNipostClient({ apiKey, baseUrl?, fetch? })",
+    summary: "Looks up a postcode through NIPOST using your own API key.",
+    returns: "A client whose lookup(code) returns the state, LGA, and locality NIPOST sends back.",
+    notes: [
+      "The package does not include NIPOST's directory. You pass the key at runtime.",
+      "A code NIPOST marks invalid comes back with valid: false and no place names.",
+      "An HTTP error throws NipostRequestError. The key is not included in that error.",
+    ],
+    example: `import { createNipostClient } from "nigeria-location-data";
+
+const nipost = createNipostClient({ apiKey: process.env.NIPOST_API_KEY ?? "" });
+const place = await nipost.lookup("LA-11-W06-TC-10");
+place.valid;
+place.state;
+place.lga;
+place.locality;`,
   },
   {
     name: "isValidPostcode",
@@ -289,7 +362,7 @@ isValidPostcode("10000A"); // false`,
     name: "getPackageInfo",
     signature: "getPackageInfo(): string",
     summary: "Returns a short readiness string that includes the installed version.",
-    returns: 'A string like "nigeria-location-data is ready. Version 0.4.0".',
+    returns: 'A string like "nigeria-location-data is ready. Version 1.0.0".',
     notes: [
       "The version is read from package.json at build time, so it stays aligned with the release.",
       "Use it as a smoke check after install. It is not a lookup helper.",
@@ -297,7 +370,7 @@ isValidPostcode("10000A"); // false`,
     example: `import { getPackageInfo } from "nigeria-location-data";
 
 getPackageInfo();
-// "nigeria-location-data is ready. Version 0.4.0"`,
+// "nigeria-location-data is ready. Version 1.0.0"`,
   },
 ];
 
@@ -318,4 +391,5 @@ export const stateShape = `type State = {
 export const lgaShape = `type LGA = {
   name: string;
   state: string;
+  stateCode: string;
 };`;
