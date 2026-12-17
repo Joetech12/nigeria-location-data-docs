@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { CodeBlock } from "@/components/code-block";
 import { Callout, DocSection, DocTitle } from "@/components/prose";
-import { autocompleteGuide, fctGuide, postcodeGuide, reactGuide, submitGuide, zoneGuide } from "@/lib/reference";
+import { autocompleteGuide, fctGuide, fieldGuide, postcodeGuide, reactGuide, submitGuide, zoneGuide } from "@/lib/reference";
 
 export const metadata: Metadata = {
   title: "Guides",
@@ -45,6 +45,14 @@ export default function GuidesPage() {
             and Ikere do not look like the same place.
           </p>
           <CodeBlock title="autocomplete.ts" code={autocompleteGuide} />
+        </DocSection>
+
+        <DocSection id="fields" title="One field at a time">
+          <p>
+            <code>getLGA</code> checks the LGA before the postcode is filled. <code>nextAddress</code> stores the state
+            code and clears the LGA when it does not belong to the new state.
+          </p>
+          <CodeBlock title="fields.ts" code={fieldGuide} />
         </DocSection>
 
         <DocSection id="submit" title="Check the form on submit">

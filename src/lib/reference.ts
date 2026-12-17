@@ -115,6 +115,14 @@ getStateByCode("FCT"); // undefined — codes are two letters, and the code is F
 getLGAs("FCT").map((lga) => lga.name);
 // ["Abaji", "Abuja Municipal", "Bwari", "Gwagwalada", "Kuje", "Kwali"]`;
 
+export const fieldGuide = `import { getLGA, nextAddress } from "nigeria-location-data";
+
+const picked = getLGA("Lagos State", "ikeja");
+picked.lga?.name; // "Ikeja"
+
+const cleared = nextAddress({ state: "LA", lga: "Ikeja" }, { state: "Ogun" });
+// { state: "OG", lga: "" }`;
+
 export const submitGuide = `import { checkAddress } from "nigeria-location-data";
 
 const result = checkAddress({
@@ -284,6 +292,41 @@ searchLGAs(""); // []
 searchLGAs("   "); // []`,
   },
   {
+    name: "getLGA",
+    signature: "getLGA(state: string, name: string): LGAResult",
+    summary: "Resolves one LGA inside a state while a form is still being filled.",
+    returns: "ok, the state, and the LGA when one record matches. Otherwise code is missing, unknown, wrong-state, or ambiguous.",
+    notes: [
+      "\"Lagos State\" and \"ikeja\" return Ikeja with stateCode LA.",
+      "\"Egbado North\" returns the stored name Yewa North. \"Egbado\" alone is ambiguous.",
+      "An LGA that exists only in another state is wrong-state.",
+    ],
+    example: `import { getLGA } from "nigeria-location-data";
+
+getLGA("Lagos State", "ikeja").lga?.stateCode; // "LA"
+getLGA("Ogun", "Egbado North").lga?.name; // "Yewa North"
+getLGA("Ogun", "Egbado").code; // "ambiguous"
+getLGA("Lagos", "Irepodun").code; // "wrong-state"`,
+  },
+  {
+    name: "nextAddress",
+    signature: "nextAddress(current: { state: string; lga: string }, change?: { state?: string; lga?: string }): { state: string; lga: string }",
+    summary: "Returns the state code and LGA name to store after a select changes.",
+    returns: "The canonical state code, and the stored LGA name when it belongs to that state. The LGA is empty when it does not.",
+    notes: [
+      "Changing Lagos to Ogun clears Ikeja.",
+      "Staying in Lagos keeps Ikeja.",
+      "Egbado North is stored as Yewa North. Egbado alone is cleared because it names two LGAs.",
+    ],
+    example: `import { nextAddress } from "nigeria-location-data";
+
+nextAddress({ state: "LA", lga: "Ikeja" }, { state: "Ogun" });
+// { state: "OG", lga: "" }
+
+nextAddress({ state: "OG", lga: "" }, { lga: "Egbado North" });
+// { state: "OG", lga: "Yewa North" }`,
+  },
+  {
     name: "checkAddress",
     signature: "checkAddress(input: { state: string; lga: string; postcode: string }): AddressCheck",
     summary: "Checks a state, an LGA, and a postcode the way a form submit should.",
@@ -328,16 +371,15 @@ parsePostcode("LA-11-W06-TC-10")?.system; // "nipost"`,
     returns: "A client whose lookup(code) returns the state, LGA, and locality NIPOST sends back.",
     notes: [
       "The package does not include NIPOST's directory. You pass the key at runtime.",
-      "A code NIPOST marks invalid comes back with valid: false and no place names.",
-      "An HTTP error throws NipostRequestError. The key is not included in that error.",
+      "listLgas(\"LA\") returns NIPOST's LGA numbers and names. listDistricts(\"LA\", \"11\") returns district codes with no names.",
+      "lookup is still the only call that returns a locality. An HTTP error throws NipostRequestError.",
     ],
     example: `import { createNipostClient } from "nigeria-location-data";
 
 const nipost = createNipostClient({ apiKey: process.env.NIPOST_API_KEY ?? "" });
+const lgas = await nipost.listLgas("LA");
+const districts = await nipost.listDistricts("LA", lgas[0].code);
 const place = await nipost.lookup("LA-11-W06-TC-10");
-place.valid;
-place.state;
-place.lga;
 place.locality;`,
   },
   {
@@ -362,7 +404,7 @@ isValidPostcode("10000A"); // false`,
     name: "getPackageInfo",
     signature: "getPackageInfo(): string",
     summary: "Returns a short readiness string that includes the installed version.",
-    returns: 'A string like "nigeria-location-data is ready. Version 1.0.0".',
+    returns: 'A string like "nigeria-location-data is ready. Version 1.1.0".',
     notes: [
       "The version is read from package.json at build time, so it stays aligned with the release.",
       "Use it as a smoke check after install. It is not a lookup helper.",
@@ -370,7 +412,7 @@ isValidPostcode("10000A"); // false`,
     example: `import { getPackageInfo } from "nigeria-location-data";
 
 getPackageInfo();
-// "nigeria-location-data is ready. Version 1.0.0"`,
+// "nigeria-location-data is ready. Version 1.1.0"`,
   },
 ];
 
