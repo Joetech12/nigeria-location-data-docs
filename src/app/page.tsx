@@ -29,7 +29,7 @@ export default function HomePage() {
           {[
             ["37", "States, including the FCT"],
             [String(lgaCount), "LGAs and area councils"],
-            [String(placeCount), "Checkout locations"],
+            [String(placeCount), "Familiar locations"],
             ["299", "Of them in Lagos"],
           ].map(([value, label]) => (
             <div key={label} className="rounded-2xl border border-line bg-card px-4 py-4">

@@ -1,8 +1,8 @@
 export const site = {
   name: "nigeria-location-data",
-  title: "States, LGAs, and checkout locations",
+  title: "States, LGAs, and familiar locations",
   description:
-    "Resolve a Nigerian state from its name, code, or ISO code, then keep the LGA inside that state. Get familiar and relatable locations used by top platforms in Nigeria, from Ikeja (Allen Avenue) to Onitsha (Main Market). 37 states, 774 LGAs, and 875 checkout locations.",
+    "Resolve a Nigerian state from its name, code, or ISO code, then keep the LGA inside that state. Get familiar and relatable locations used by top platforms in Nigeria, from Ikeja (Allen Avenue) to Onitsha (Main Market). 37 states, 774 LGAs, and 875 familiar locations.",
   url: "https://nigeria-location-data.vercel.app",
   npm: "https://www.npmjs.com/package/nigeria-location-data",
   github: "https://github.com/Joetech12/nigeria-location-data",

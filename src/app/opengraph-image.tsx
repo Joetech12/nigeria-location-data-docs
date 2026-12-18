@@ -23,7 +23,7 @@ export default function OpenGraphImage() {
           The state, the LGA, and the place.
         </div>
         <div style={{ fontSize: 28, color: "#5c6b62" }}>
-          37 states · 774 LGAs · 875 checkout locations
+          37 states · 774 LGAs · 875 familiar locations
         </div>
       </div>
     ),

@@ -6,7 +6,7 @@ import { commonJs, dropdowns, quickStart } from "@/lib/reference";
 
 export const metadata: Metadata = {
   title: "Getting started",
-  description: "Install nigeria-location-data, resolve a state and LGA, then load checkout locations such as Ikeja (Allen Avenue).",
+  description: "Install nigeria-location-data, resolve a state and LGA, then load familiar locations such as Ikeja (Allen Avenue).",
 };
 
 export default function DocsPage() {

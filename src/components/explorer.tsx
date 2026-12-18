@@ -12,7 +12,23 @@ import {
   placeLabel,
   searchLGAs,
   searchPlaces,
+  type Place,
 } from "@/lib/location";
+
+function placeSearchPlaceholder(places: Place[]): string {
+  const ranked = [...places].sort((left, right) => Number(Boolean(left.area)) - Number(Boolean(right.area)));
+  const names: string[] = [];
+  for (const place of ranked) {
+    const name = place.name.toLowerCase();
+    if (names.includes(name) || name.length > 22) continue;
+    names.push(name);
+    if (names.length === 3) break;
+  }
+  if (names.length === 0) return "Search this state";
+  if (names.length === 1) return `Try ${names[0]}`;
+  if (names.length === 2) return `Try ${names[0]} or ${names[1]}`;
+  return `Try ${names[0]}, ${names[1]}, or ${names[2]}`;
+}
 
 export function Explorer({ compact = false }: { compact?: boolean }) {
   const [zone, setZone] = useState("");
@@ -144,7 +160,7 @@ export function Explorer({ compact = false }: { compact?: boolean }) {
               </ul>
               <div className="mt-6 border-t border-line pt-5">
                 <label htmlFor="place-search" className="font-serif text-2xl tracking-tight">
-                  Checkout locations
+                  Familiar locations
                 </label>
                 <p className="mt-1 text-sm leading-6 text-muted">
                   {statePlaces.length} names shoppers already use in {selected.name}.{" "}
@@ -154,7 +170,7 @@ export function Explorer({ compact = false }: { compact?: boolean }) {
                   id="place-search"
                   value={placeQuery}
                   onChange={(event) => setPlaceQuery(event.target.value)}
-                  placeholder="Try allen, bodija, or garki"
+                  placeholder={placeSearchPlaceholder(statePlaces)}
                   className="mt-4 w-full rounded-xl border border-line bg-background px-3 py-2 text-sm outline-none focus:border-green"
                 />
                 <p className="mt-3 font-mono text-xs text-muted">

@@ -5,7 +5,7 @@ import { autocompleteGuide, fctGuide, fieldGuide, placesGuide, postcodeGuide, re
 
 export const metadata: Metadata = {
   title: "Guides",
-  description: "State and LGA selects, then checkout locations from getPlaces and placeLabel, plus postcode recipes.",
+  description: "State and LGA selects, then familiar locations from getPlaces and placeLabel, plus postcode recipes.",
 };
 
 export default function GuidesPage() {

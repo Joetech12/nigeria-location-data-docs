@@ -225,7 +225,7 @@ getPlaces("Nope"); // []`,
   {
     name: "searchPlaces",
     signature: "searchPlaces(query: string, options?: { state?: string }): Place[]",
-    summary: "Finds those checkout locations by name or area. Lekki in Lagos returns the corridor.",
+    summary: "Finds those familiar locations by name or area. Lekki in Lagos returns the corridor.",
     returns: "Prefix matches first, then other matches. An empty query returns [].",
     notes: [
       "The match looks at the place name, the area, and the dropdown label.",
