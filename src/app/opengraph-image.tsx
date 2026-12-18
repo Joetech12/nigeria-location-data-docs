@@ -20,9 +20,11 @@ export default function OpenGraphImage() {
       >
         <div style={{ color: "#0c6b3d", fontSize: 28, letterSpacing: 1 }}>nigeria-location-data</div>
         <div style={{ fontSize: 68, lineHeight: 1.05, maxWidth: 900 }}>
-          States, LGAs, and postcode checks for Nigerian apps.
+          The state, the LGA, and the place.
         </div>
-        <div style={{ fontSize: 28, color: "#5c6b62" }}>37 states + FCT · 774 LGAs · TypeScript</div>
+        <div style={{ fontSize: 28, color: "#5c6b62" }}>
+          37 states · 774 LGAs · 875 checkout locations
+        </div>
       </div>
     ),
     { ...size },

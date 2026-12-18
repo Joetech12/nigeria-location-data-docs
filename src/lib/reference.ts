@@ -1,43 +1,79 @@
-export const quickStart = `import {
-  getStates,
-  getStateByCode,
-  getLGAs,
-  searchLGAs,
-  isValidPostcode,
-} from "nigeria-location-data";
+export const quickStart = `import { getPlaces, placeLabel, searchPlaces } from "nigeria-location-data";
 
-const states = getStates();
-// 37 records. First item:
-// { name: "Abia", capital: "Umuahia", code: "AB", iso: "NG-AB", zone: "South East" }
+const lagos = getPlaces("Lagos");
+lagos.length; // 299
 
-const lagos = getStateByCode("la");
-// { name: "Lagos", capital: "Ikeja", code: "LA", iso: "NG-LA", zone: "South West" }
+placeLabel(lagos.find((place) => place.name === "Allen Avenue"));
+// "Ikeja (Allen Avenue)"
 
-const lagosLGAs = getLGAs("Lagos");
-// 20 LGAs, each { name, state, stateCode }
+placeLabel(lagos.find((place) => place.name === "Banana Island"));
+// "Ikoyi (Banana Island)"
 
-const matches = searchLGAs("ike");
-// dataset order: Ikere (Ekiti), Ikeduru (Imo), Ikeja (Lagos), Ikenne (Ogun)
+placeLabel(lagos.find((place) => place.name === "4th Avenue"));
+// "Festac Town (4th Avenue)"
 
-isValidPostcode("100001"); // true
-isValidPostcode("12345"); // false`;
+searchPlaces("lekki", { state: "LA" }).slice(0, 4).map(placeLabel);
+// ["Lekki", "Lekki (Lekki Phase 1)", "Lekki (Admiralty Way)", "Lekki (Fola Osibo)"]
 
-export const commonJs = `const { getStateByCode, getLGAs } = require("nigeria-location-data");
+searchPlaces("yaba", { state: "Lagos" }).slice(0, 4).map(placeLabel);
+// ["Yaba", "Yaba (Sabo)", "Yaba (Tejuosho)", "Yaba (Alagomeji)"]
 
-getStateByCode("KN");
-// { name: "Kano", capital: "Kano", code: "KN", iso: "NG-KN", zone: "North West" }
+searchPlaces("sabo", { state: "LA" }).map(placeLabel);
+// ["Yaba (Sabo)", "Ikorodu (Sabo)"]`;
 
-getLGAs("Kano").length; // 44`;
+export const commonJs = `const { getPlaces, placeLabel, searchPlaces } = require("nigeria-location-data");
 
-export const dropdowns = `import { getLGAs, getStates } from "nigeria-location-data";
+const lagos = getPlaces("Lagos");
+placeLabel(lagos.find((place) => place.name === "Allen Avenue"));
+// "Ikeja (Allen Avenue)"
+
+searchPlaces("sabo", { state: "LA" }).map(placeLabel);
+// ["Yaba (Sabo)", "Ikorodu (Sabo)"]`;
+
+export const dropdowns = `import { getLGAs, getPlaces, getStates, placeLabel } from "nigeria-location-data";
+
+const placeOptions = getPlaces("Lagos").map((place) => ({
+  label: placeLabel(place),
+  value: placeLabel(place),
+  lga: place.lga,
+}));
+// "Ikeja", "Ikeja (Allen Avenue)", "Yaba (Sabo)", "Lekki (Lekki Phase 1)", ...
 
 const stateOptions = getStates({ sort: "name" }).map((state) => ({
   label: \`\${state.name} (\${state.code})\`,
   value: state.code,
-  capital: state.capital,
 }));
 
 const lgaOptions = getLGAs("LA").map((lga) => lga.name);`;
+
+export const placesGuide = `import { getPlaces, placeLabel, searchPlaces } from "nigeria-location-data";
+
+const lagos = getPlaces("Lagos");
+lagos.length; // 299
+
+placeLabel(lagos.find((place) => place.name === "Allen Avenue"));
+// "Ikeja (Allen Avenue)"
+// { name: "Allen Avenue", area: "Ikeja", lga: "Ikeja", state: "Lagos", stateCode: "LA" }
+
+placeLabel(lagos.find((place) => place.name === "Banana Island"));
+// "Ikoyi (Banana Island)"
+
+placeLabel(lagos.find((place) => place.name === "4th Avenue"));
+// "Festac Town (4th Avenue)"
+
+searchPlaces("lekki", { state: "LA" }).slice(0, 4).map(placeLabel);
+// ["Lekki", "Lekki (Lekki Phase 1)", "Lekki (Admiralty Way)", "Lekki (Fola Osibo)"]
+
+searchPlaces("yaba", { state: "Lagos" }).slice(0, 4).map(placeLabel);
+// ["Yaba", "Yaba (Sabo)", "Yaba (Tejuosho)", "Yaba (Alagomeji)"]
+
+searchPlaces("sabo", { state: "LA" }).map(placeLabel);
+// ["Yaba (Sabo)", "Ikorodu (Sabo)"]
+
+const options = lagos.map((place) => ({
+  label: placeLabel(place),
+  value: placeLabel(place),
+}));`;
 
 export const reactGuide = `"use client";
 
@@ -160,6 +196,77 @@ export type ApiEntry = {
 };
 
 export const apiEntries: ApiEntry[] = [
+  {
+    name: "getPlaces",
+    signature: "getPlaces(state?: string): Place[]",
+    summary: "Relatable locations used on Nigerian ecommerce checkouts. Lagos returns 299.",
+    returns: "875 places when the state is omitted. The places in one state otherwise. An unknown state returns [].",
+    notes: [
+      "Lagos, Lagos State, LA, and NG-LA all return the same 299 records.",
+      "Allen Avenue comes back as { name: \"Allen Avenue\", area: \"Ikeja\", lga: \"Ikeja\", state: \"Lagos\", stateCode: \"LA\" }.",
+      "lga is set only when the place sits in that one LGA. The list is the checkout vocabulary, not every street and not one store's delivery map.",
+    ],
+    example: `import { getPlaces, placeLabel } from "nigeria-location-data";
+
+const lagos = getPlaces("Lagos");
+lagos.length; // 299
+
+placeLabel(lagos.find((place) => place.name === "Allen Avenue"));
+// "Ikeja (Allen Avenue)"
+
+placeLabel(lagos.find((place) => place.name === "Banana Island"));
+// "Ikoyi (Banana Island)"
+
+placeLabel(lagos.find((place) => place.name === "4th Avenue"));
+// "Festac Town (4th Avenue)"
+
+getPlaces("Nope"); // []`,
+  },
+  {
+    name: "searchPlaces",
+    signature: "searchPlaces(query: string, options?: { state?: string }): Place[]",
+    summary: "Finds those checkout locations by name or area. Lekki in Lagos returns the corridor.",
+    returns: "Prefix matches first, then other matches. An empty query returns [].",
+    notes: [
+      "The match looks at the place name, the area, and the dropdown label.",
+      "searchPlaces(\"lekki\", { state: \"LA\" }) starts with Lekki, then Lekki Phase 1, Admiralty Way, and Fola Osibo.",
+      "searchPlaces(\"sabo\", { state: \"LA\" }) returns Yaba (Sabo) and Ikorodu (Sabo).",
+    ],
+    example: `import { placeLabel, searchPlaces } from "nigeria-location-data";
+
+searchPlaces("lekki", { state: "LA" }).slice(0, 4).map(placeLabel);
+// ["Lekki", "Lekki (Lekki Phase 1)", "Lekki (Admiralty Way)", "Lekki (Fola Osibo)"]
+
+searchPlaces("yaba", { state: "Lagos" }).slice(0, 4).map(placeLabel);
+// ["Yaba", "Yaba (Sabo)", "Yaba (Tejuosho)", "Yaba (Alagomeji)"]
+
+searchPlaces("sabo", { state: "LA" }).map(placeLabel);
+// ["Yaba (Sabo)", "Ikorodu (Sabo)"]
+
+searchPlaces("magboro", { state: "Lagos" }); // []`,
+  },
+  {
+    name: "placeLabel",
+    signature: "placeLabel(place: { name: string; area?: string }): string",
+    summary: "The dropdown text: Ikeja (Allen Avenue), Yaba (Sabo), Ikoyi (Banana Island).",
+    returns: "The area and name when both are set and they differ. Otherwise the name.",
+    notes: [
+      "Ikeja alone stays \"Ikeja\". Allen Avenue becomes \"Ikeja (Allen Avenue)\".",
+      "The function does not look anything up. Pass it a place from getPlaces or searchPlaces.",
+    ],
+    example: `import { getPlaces, placeLabel } from "nigeria-location-data";
+
+const lagos = getPlaces("LA");
+
+placeLabel(lagos.find((place) => place.name === "Ikeja"));
+// "Ikeja"
+
+placeLabel(lagos.find((place) => place.name === "Allen Avenue"));
+// "Ikeja (Allen Avenue)"
+
+placeLabel(lagos.find((place) => place.area === "Yaba" && place.name === "Sabo"));
+// "Yaba (Sabo)"`,
+  },
   {
     name: "getStates",
     signature: "getStates(options?: { sort?: \"name\" | \"code\" }): State[]",

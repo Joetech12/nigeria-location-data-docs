@@ -1,10 +1,11 @@
-export type { AddressCheck, LGA, PostcodeInfo, State, StateWithLGAs, Zone } from "nigeria-location-data";
+export type { AddressCheck, LGA, Place, PostcodeInfo, State, StateWithLGAs, Zone } from "nigeria-location-data";
 export {
   ZONES,
   checkAddress,
   getLGA,
   getLGAs,
   getPackageInfo,
+  getPlaces,
   getStateByCode,
   getStateByName,
   getStateWithLGAs,
@@ -13,5 +14,7 @@ export {
   isValidPostcode,
   nextAddress,
   parsePostcode,
+  placeLabel,
   searchLGAs,
+  searchPlaces,
 } from "nigeria-location-data";

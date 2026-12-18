@@ -2,13 +2,14 @@ import Link from "next/link";
 import { Explorer } from "@/components/explorer";
 import { InstallCommand } from "@/components/install-command";
 import { CodeBlock } from "@/components/code-block";
-import { getLGAs, getPackageInfo, getStates } from "@/lib/location";
+import { getLGAs, getPackageInfo, getPlaces, getStates } from "@/lib/location";
 import { apiEntries, quickStart } from "@/lib/reference";
 import { site } from "@/lib/site";
 
 export default function HomePage() {
   const states = getStates();
   const lgaCount = states.reduce((total, state) => total + getLGAs(state.name).length, 0);
+  const placeCount = getPlaces().length;
   const version = getPackageInfo().replace("nigeria-location-data is ready. Version ", "");
 
   return (
@@ -17,7 +18,7 @@ export default function HomePage() {
         <div>
           <p className="font-mono text-xs tracking-[0.16em] text-green uppercase">Version {version}</p>
           <h1 className="mt-4 max-w-xl font-serif text-5xl leading-[1.05] tracking-tight text-balance sm:text-6xl">
-            Location data for Nigerian forms.
+            The state, the LGA, and the place.
           </h1>
           <p className="mt-5 max-w-xl text-lg leading-8 text-muted">{site.description}</p>
           <div className="mt-8">
@@ -28,8 +29,8 @@ export default function HomePage() {
           {[
             ["37", "States, including the FCT"],
             [String(lgaCount), "LGAs and area councils"],
-            ["0", "Runtime dependencies"],
-            ["ESM + CJS", "TypeScript types included"],
+            [String(placeCount), "Checkout locations"],
+            ["299", "Of them in Lagos"],
           ].map(([value, label]) => (
             <div key={label} className="rounded-2xl border border-line bg-card px-4 py-4">
               <dt className="font-serif text-3xl tracking-tight">{value}</dt>
@@ -44,7 +45,7 @@ export default function HomePage() {
           <div>
             <h2 className="font-serif text-3xl tracking-tight">Try the data</h2>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
-              This explorer calls the same helpers your app will call. Filter by zone, pick a state, search an LGA, or check a postcode.
+              This explorer calls the same helpers your app will call. Filter by zone, pick a state, search an LGA or a checkout location, or check a postcode.
             </p>
           </div>
           <Link href="/explorer" className="shrink-0 text-sm text-green-deep underline-offset-4 hover:underline">
@@ -56,10 +57,10 @@ export default function HomePage() {
 
       <section className="mx-auto grid max-w-6xl gap-8 px-4 py-14 lg:grid-cols-[0.8fr_1.2fr]">
         <div>
-          <h2 className="font-serif text-3xl tracking-tight">A first call</h2>
+            <h2 className="font-serif text-3xl tracking-tight">Then the location field</h2>
           <p className="mt-3 text-sm leading-7 text-muted">
-            Import the helpers and ask for states, a zone, LGAs, or a postcode check. Lookups accept names, codes,
-            ISO codes, and aliases such as Lagos State. Unknown places come back empty. They do not throw.
+            After the state and LGA, getPlaces fills the location select. Lagos returns 299 names shoppers already
+            pick: Ikeja (Allen Avenue), Yaba (Sabo), Lekki (Lekki Phase 1). The same helpers cover every other state.
           </p>
           <Link
             href="/docs"

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { CodeBlock } from "@/components/code-block";
 import { Callout, DocSection, DocTitle } from "@/components/prose";
-import { autocompleteGuide, fctGuide, fieldGuide, postcodeGuide, reactGuide, submitGuide, zoneGuide } from "@/lib/reference";
+import { autocompleteGuide, fctGuide, fieldGuide, placesGuide, postcodeGuide, reactGuide, submitGuide, zoneGuide } from "@/lib/reference";
 
 export const metadata: Metadata = {
   title: "Guides",
-  description: "Recipes for state and LGA fields, autocomplete, postcodes, and the FCT.",
+  description: "State and LGA selects, then checkout locations from getPlaces and placeLabel, plus postcode recipes.",
 };
 
 export default function GuidesPage() {
@@ -14,10 +14,24 @@ export default function GuidesPage() {
       <DocTitle
         kicker="Guides"
         title="Patterns you can paste into a form."
-        lede="These recipes use the public helpers only. Reset the LGA when the state changes, or the select will point at a name that no longer belongs to that state."
+        lede="Start with the state and the LGA, then the location a shopper already names. getPlaces('Lagos') returns 299 of those names, and placeLabel is the dropdown text."
       />
 
       <div className="mt-12 space-y-14">
+        <DocSection id="places" title="Lagos, as a checkout dropdown">
+          <p>
+            <code>getPlaces("Lagos")</code> returns 299 relatable locations, the kind of names top ecommerce platforms
+            in Nigeria already put in a location field. <code>placeLabel</code> turns Allen Avenue into Ikeja (Allen
+            Avenue), Banana Island into Ikoyi (Banana Island), and 4th Avenue into Festac Town (4th Avenue). A Lekki
+            search starts with Lekki, Lekki Phase 1, Admiralty Way, and Fola Osibo.
+          </p>
+          <CodeBlock title="places.ts" code={placesGuide} />
+          <Callout title="Where a border town sits">
+            Agbara, Magboro, Ogijo, Alagbado, and Ibese are in Ogun. Mararaba is in Nasarawa. Nyanya and the FCT
+            district called Karu stay in Abuja. A name in this list is a checkout location, not one store&apos;s delivery route.
+          </Callout>
+        </DocSection>
+
         <DocSection id="react" title="State and LGA selects">
           <p>
             Keep the state code in React state. Derive the LGA list from that code. When the state changes, move the LGA

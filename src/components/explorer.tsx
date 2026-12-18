@@ -4,11 +4,14 @@ import { useMemo, useState } from "react";
 import {
   ZONES,
   getLGAs,
+  getPlaces,
   getStateByCode,
   getStates,
   getStatesByZone,
   isValidPostcode,
+  placeLabel,
   searchLGAs,
+  searchPlaces,
 } from "@/lib/location";
 
 export function Explorer({ compact = false }: { compact?: boolean }) {
@@ -17,6 +20,7 @@ export function Explorer({ compact = false }: { compact?: boolean }) {
   const [stateQuery, setStateQuery] = useState("");
   const [selectedCode, setSelectedCode] = useState("LA");
   const [lgaQuery, setLgaQuery] = useState("ike");
+  const [placeQuery, setPlaceQuery] = useState("allen");
   const [postcode, setPostcode] = useState("100001");
   const [limitSearch, setLimitSearch] = useState(false);
 
@@ -30,6 +34,9 @@ export function Explorer({ compact = false }: { compact?: boolean }) {
 
   const selected = getStateByCode(selectedCode);
   const lgas = selected ? getLGAs(selected.code) : [];
+  const statePlaces = selected ? getPlaces(selected.code) : [];
+  const placeResults = searchPlaces(placeQuery, selected ? { state: selected.code } : undefined);
+  const placeMatches = placeResults.slice(0, compact ? 4 : 8);
   const lgaResults = searchLGAs(lgaQuery, limitSearch && selected ? { state: selected.code } : undefined);
   const lgaMatches = lgaResults.slice(0, compact ? 6 : 12);
   const lgaMatchCount = lgaResults.length;
@@ -135,6 +142,38 @@ export function Explorer({ compact = false }: { compact?: boolean }) {
                   </li>
                 ))}
               </ul>
+              <div className="mt-6 border-t border-line pt-5">
+                <label htmlFor="place-search" className="font-serif text-2xl tracking-tight">
+                  Checkout locations
+                </label>
+                <p className="mt-1 text-sm leading-6 text-muted">
+                  {statePlaces.length} names shoppers already use in {selected.name}.{" "}
+                  <code className="font-mono text-green-deep">placeLabel</code> is the dropdown text.
+                </p>
+                <input
+                  id="place-search"
+                  value={placeQuery}
+                  onChange={(event) => setPlaceQuery(event.target.value)}
+                  placeholder="Try allen, bodija, or garki"
+                  className="mt-4 w-full rounded-xl border border-line bg-background px-3 py-2 text-sm outline-none focus:border-green"
+                />
+                <p className="mt-3 font-mono text-xs text-muted">
+                  {placeQuery.trim() === ""
+                    ? "Waiting for a query"
+                    : `${placeResults.length} match${placeResults.length === 1 ? "" : "es"}`}
+                </p>
+                <ul className="mt-3 space-y-2">
+                  {placeMatches.map((place) => (
+                    <li
+                      key={`${place.area ?? ""}-${place.name}`}
+                      className="flex items-center justify-between gap-3 text-sm"
+                    >
+                      <span>{placeLabel(place)}</span>
+                      <span className="text-muted">{place.lga ?? selected.code}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </>
           ) : (
             <p className="text-sm text-muted">Pick a state to see its capital and LGAs.</p>

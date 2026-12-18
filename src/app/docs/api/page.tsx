@@ -14,7 +14,7 @@ export default function ApiPage() {
       <DocTitle
         kicker="API"
         title={`${apiEntries.length} helpers.`}
-        lede="Import functions as values. State carries iso and zone. LGA carries stateCode. checkAddress and parsePostcode cover a form submit. The NIPOST client is optional and ships no directory."
+        lede="State, LGA, and postcode helpers sit alongside getPlaces, searchPlaces, and placeLabel. Those three fill the location field with names used on Nigerian ecommerce checkouts. getPlaces('Lagos') is 299 records, and placeLabel turns Allen Avenue into Ikeja (Allen Avenue)."
       />
 
       <div className="mt-10 flex flex-wrap gap-2">

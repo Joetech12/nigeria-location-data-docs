@@ -6,7 +6,7 @@ import { commonJs, dropdowns, quickStart } from "@/lib/reference";
 
 export const metadata: Metadata = {
   title: "Getting started",
-  description: "Install nigeria-location-data and look up states, LGAs, and postcode format.",
+  description: "Install nigeria-location-data, resolve a state and LGA, then load checkout locations such as Ikeja (Allen Avenue).",
 };
 
 export default function DocsPage() {
@@ -14,8 +14,8 @@ export default function DocsPage() {
     <>
       <DocTitle
         kicker="Getting started"
-        title="Install it, then ask for a place."
-        lede="The package is a small typed dataset with lookup helpers. It runs in Node, and in the browser after a bundler such as Vite, Webpack, or Next.js."
+        title="State, LGA, then the place."
+        lede="Resolve the state from a name, a code, or an ISO code, and keep the LGA inside it. getPlaces, searchPlaces, and placeLabel then fill the location field with names shoppers already use. Lagos has 299 of them."
       />
 
       <div className="mt-12 space-y-14">
@@ -27,16 +27,37 @@ export default function DocsPage() {
           </p>
         </DocSection>
 
-        <DocSection id="import" title="Import">
-          <p>The package publishes both ESM and CommonJS. Use whichever your project already uses.</p>
-          <CodeBlock title="esm.ts" code={quickStart} />
+        <DocSection id="import" title="The location field">
+          <p>
+            <code>getPlaces("Lagos")</code> is 299 records. <code>placeLabel</code> is the text in the select. A Lekki
+            search inside Lagos starts with Lekki, Lekki Phase 1, Admiralty Way, and Fola Osibo. A Sabo search returns
+            Yaba (Sabo) and Ikorodu (Sabo), so two neighborhoods with the same name stay distinct.
+          </p>
+          <CodeBlock title="places.ts" code={quickStart} />
           <CodeBlock title="commonjs.js" code={commonJs} />
         </DocSection>
 
         <DocSection id="shape" title="What a record looks like">
           <p>
-            Each state has a name, capital, two-letter code, ISO code, and geopolitical zone. LGAs stay in their own
-            list. Join them with <code>getStateWithLGAs</code>, or with <code>getLGAs(state.code)</code>.
+            A checkout location carries the dropdown name, the wider area, and the LGA when that LGA is the only one
+            it sits in. States and LGAs stay in their own lists.
+          </p>
+          <CodeBlock
+            title="place.ts"
+            code={`import { getPlaces } from "nigeria-location-data";
+
+getPlaces("LA").find((place) => place.name === "Allen Avenue");
+// {
+//   name: "Allen Avenue",
+//   area: "Ikeja",
+//   lga: "Ikeja",
+//   state: "Lagos",
+//   stateCode: "LA",
+// }`}
+          />
+          <p>
+            Each state has a name, capital, two-letter code, ISO code, and geopolitical zone. Join a state to its LGAs
+            with <code>getStateWithLGAs</code>, or with <code>getLGAs(state.code)</code>.
           </p>
           <CodeBlock
             title="shapes.ts"
@@ -71,8 +92,9 @@ const lagos = getStateWithLGAs("LA");
               Its six rows are area councils.
             </li>
             <li>
-              A miss is quiet. State lookups return <code>undefined</code>. <code>getLGAs</code>,{" "}
-              <code>getStatesByZone</code>, and <code>searchLGAs</code> return <code>[]</code>.
+              A miss is quiet. State lookups return <code>undefined</code>. <code>getPlaces</code>,{" "}
+              <code>searchPlaces</code>, <code>getLGAs</code>, <code>getStatesByZone</code>, and <code>searchLGAs</code>{" "}
+              return <code>[]</code>.
             </li>
             <li>
               Ogun stores <code>Yewa North</code> and <code>Yewa South</code>. Search still finds them from{" "}
@@ -86,15 +108,24 @@ const lagos = getStateWithLGAs("LA");
         </DocSection>
 
         <DocSection id="dropdowns" title="Dropdowns">
-          <p>Map the records into whatever shape your select component expects.</p>
+          <p>
+            Build the place select from <code>placeLabel</code>. State and LGA selects stay available beside it.
+          </p>
           <CodeBlock title="options.ts" code={dropdowns} />
         </DocSection>
 
         <DocSection id="limits" title="What this package does not include">
           <ul className="list-disc space-y-2 pl-5">
-            <li>No towns, cities, wards, or streets.</li>
+            <li>
+              No street, ward, or village register. These are the city, area, estate, and neighborhood names shoppers
+              already pick, kept separate from the 774 LGAs.
+            </li>
             <li>No postcode-to-place directory. The postcode helper checks the 6-digit shape only.</li>
             <li>No coordinates or population figures. Zones and ISO codes are included.</li>
+            <li>
+              A name here is a checkout location, not one store&apos;s delivery map. Agbara and Magboro are listed in
+              Ogun. Mararaba is listed in Nasarawa.
+            </li>
           </ul>
           <p>
             Those limits are deliberate. The dataset stays small, the types stay stable, and a caller can tell exactly
