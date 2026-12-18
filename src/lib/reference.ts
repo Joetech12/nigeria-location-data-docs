@@ -1,3 +1,7 @@
+import { getPackageInfo } from "nigeria-location-data";
+
+const packageVersion = getPackageInfo().replace("nigeria-location-data is ready. Version ", "");
+
 export const quickStart = `import { getPlaces, placeLabel, searchPlaces } from "nigeria-location-data";
 
 const lagos = getPlaces("Lagos");
@@ -511,7 +515,7 @@ isValidPostcode("10000A"); // false`,
     name: "getPackageInfo",
     signature: "getPackageInfo(): string",
     summary: "Returns a short readiness string that includes the installed version.",
-    returns: 'A string like "nigeria-location-data is ready. Version 1.1.0".',
+    returns: `A string like "nigeria-location-data is ready. Version ${packageVersion}".`,
     notes: [
       "The version is read from package.json at build time, so it stays aligned with the release.",
       "Use it as a smoke check after install. It is not a lookup helper.",
@@ -519,7 +523,7 @@ isValidPostcode("10000A"); // false`,
     example: `import { getPackageInfo } from "nigeria-location-data";
 
 getPackageInfo();
-// "nigeria-location-data is ready. Version 1.1.0"`,
+// "nigeria-location-data is ready. Version ${packageVersion}"`,
   },
 ];
 
