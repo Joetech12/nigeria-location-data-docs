@@ -29,7 +29,7 @@ export default function DocsPage() {
 
         <DocSection id="import" title="The location field">
           <p>
-            <code>getPlaces("Lagos")</code> is 299 records. <code>placeLabel</code> is the text in the select. A Lekki
+            <code>getPlaces(&quot;Lagos&quot;)</code> is 299 records. <code>placeLabel</code> is the text in the select. A Lekki
             search inside Lagos starts with Lekki, Lekki Phase 1, Admiralty Way, and Fola Osibo. A Sabo search returns
             Yaba (Sabo) and Ikorodu (Sabo), so two neighborhoods with the same name stay distinct.
           </p>

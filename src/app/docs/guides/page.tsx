@@ -20,7 +20,7 @@ export default function GuidesPage() {
       <div className="mt-12 space-y-14">
         <DocSection id="places" title="Lagos, as a checkout dropdown">
           <p>
-            <code>getPlaces("Lagos")</code> returns 299 relatable locations, the kind of names top ecommerce platforms
+            <code>getPlaces(&quot;Lagos&quot;)</code> returns 299 relatable locations, the kind of names top ecommerce platforms
             in Nigeria already put in a location field. <code>placeLabel</code> turns Allen Avenue into Ikeja (Allen
             Avenue), Banana Island into Ikoyi (Banana Island), and 4th Avenue into Festac Town (4th Avenue). A Lekki
             search starts with Lekki, Lekki Phase 1, Admiralty Way, and Fola Osibo.
