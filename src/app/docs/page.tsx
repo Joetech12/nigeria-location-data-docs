@@ -114,6 +114,21 @@ const lagos = getStateWithLGAs("LA");
           <CodeBlock title="options.ts" code={dropdowns} />
         </DocSection>
 
+        <DocSection id="json" title="JSON Data Exports">
+          <p>
+            If you need the raw data for seeding a database or using in a non-JavaScript environment,{" "}
+            <code>nigeria-location-data</code> exports the underlying data as JSON files.
+          </p>
+          <CodeBlock
+            title="json-exports.ts"
+            code={`import states from "nigeria-location-data/data/states.json" with { type: "json" };
+import lgas from "nigeria-location-data/data/lgas.json" with { type: "json" };
+import places from "nigeria-location-data/data/places.json" with { type: "json" };
+
+console.log(states[0].name); // "Abia"`}
+          />
+        </DocSection>
+
         <DocSection id="limits" title="What this package does not include">
           <ul className="list-disc space-y-2 pl-5">
             <li>
